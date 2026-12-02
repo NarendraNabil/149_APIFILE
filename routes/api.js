@@ -20,4 +20,7 @@ router.post("/komik", authMiddleware, uploadMiddleware.single("gambar"), komikCo
 router.put("/komik/:id", authMiddleware, komikController.update);
 router.delete("/komik/:id", authMiddleware, komikController.remove);
 
+router.get("/genre/:id", authMiddleware, genreController.getById);
+router.get("/komik/:id", authMiddleware, komikController.getById);
+
 module.exports = router;
