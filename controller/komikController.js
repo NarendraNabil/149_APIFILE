@@ -116,4 +116,22 @@ async function remove(req, res) {
   }
 }
 
-module.exports = { getAll, create, update, remove };
+async function getById(req, res) {
+  try {
+    const { id } = req.params;
+    const komik = await Komik.findByPk(id, {
+      include: [
+        { model: Penulis, as: "penulis", attributes: ["id", "nama", "email"] },
+        { model: Genre, as: "genre", through: { attributes: [] } }
+      ]
+    });
+    if (!komik) {
+      return res.status(404).json({ message: "Komik tidak ditemukan." });
+    }
+    return res.status(200).json(komik);
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+}
+
+module.exports = { getAll, getById, create, update, remove };
