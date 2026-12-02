@@ -16,3 +16,46 @@ async function getAll(req, res) { // Get all komik with associated penulis and g
     return res.status(500).json({ message: error.message });
   }
 }
+
+async function create(req, res) { // Create a new komik with associated penulis and genre
+  try {
+    const { judul, sinopsis, tahun_terbit, penulis_id, genre_ids } = req.body;
+    const gambar = req.file ? req.file.filename : null;
+
+    const penulis = await Penulis.findByPk(penulis_id);
+    if (!penulis) {
+      return res.status(404).json({ message: "Penulis tidak ditemukan." });
+    }
+
+    const komik = await Komik.create({
+      judul,
+      sinopsis,
+      tahun_terbit,
+      gambar,
+      penulis_id
+    });
+
+    if (genre_ids) {
+      // Parsing jika genre_ids dikirim sebagai string JSON dari form-data
+      const parsedGenreIds = typeof genre_ids === "string" ? JSON.parse(genre_ids) : genre_ids;
+      const genres = await Genre.findAll({
+        where: { id: parsedGenreIds }
+      });
+      await komik.setGenre(genres);
+    }
+
+    const result = await Komik.findByPk(komik.id, {
+      include: [
+        { model: Penulis, as: "penulis", attributes: ["id", "nama", "email"] },
+        { model: Genre, as: "genre", through: { attributes: [] } }
+      ]
+    });
+
+    return res.status(201).json({
+      message: "Komik berhasil ditambahkan.",
+      data: result
+    });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+}
