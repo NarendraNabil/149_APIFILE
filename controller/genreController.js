@@ -87,4 +87,4 @@ async function getById(req, res) {
   }
 }
 
-module.exports = { getAll, create, update, remove };
+module.exports = { getAll, getById, create, update, remove };
