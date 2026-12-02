@@ -74,4 +74,17 @@ async function remove(req, res) {
   }
 }
 
+async function getById(req, res) {
+  try {
+    const { id } = req.params;
+    const genre = await Genre.findByPk(id);
+    if (!genre) {
+      return res.status(404).json({ message: "Genre tidak ditemukan." });
+    }
+    return res.status(200).json(genre);
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+}
+
 module.exports = { getAll, create, update, remove };
